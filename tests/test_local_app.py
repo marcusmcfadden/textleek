@@ -8,6 +8,7 @@ import sys
 import threading
 import time
 import unittest
+from unittest.mock import patch
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,6 +16,30 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import server
+
+
+class TokenLimitTest(unittest.TestCase):
+    def test_uploads_have_no_byte_cap(self):
+        with patch.object(threading.Thread, "start"):
+            jobs = server.Jobs({"baseline": Path("unused")})
+        for size in (65537, 2097153):
+            with self.subTest(size=size):
+                record = jobs.submit("compress", "baseline", "large.txt", b" " * size)
+                self.assertEqual(record["status"], "queued")
+
+    def test_archive_limit_uses_tokens_not_original_bytes(self):
+        header = {"token_count": server.MAX_TOKENS, "original_bytes": 3000000,
+                  "block_tokens": 256, "runtime": server.codec.RUNTIME,
+                  "model": {"label": "baseline"}}
+        with patch.object(server.codec, "unpack_archive", return_value=(header, b"")):
+            self.assertEqual(server.validate_archive(b"archive"), header)
+            header["token_count"] += 1
+            with self.assertRaisesRegex(ValueError, "65,536 tokens"):
+                server.validate_archive(b"archive")
+            header["token_count"] = 1
+            header["original_bytes"] = -1
+            with self.assertRaises(ValueError):
+                server.validate_archive(b"archive")
 
 
 class LocalAppTest(unittest.TestCase):
@@ -72,7 +97,6 @@ class LocalAppTest(unittest.TestCase):
     def test_02_invalid_uploads(self):
         query = "/api/jobs?operation=compress&model=baseline&filename=test.txt"
         self.assertEqual(self.request(query, b"\xff")[0], 400)
-        self.assertEqual(self.request(query, b"a" * (server.MAX_INPUT + 1))[0], 400)
         query = "/api/jobs?operation=decompress&filename=bad.leek"
         self.assertEqual(self.request(query, b"not an archive")[0], 400)
 

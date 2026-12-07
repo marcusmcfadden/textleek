@@ -20,9 +20,7 @@ import codec
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "project_ui" / "dist"
-MAX_INPUT = 64 * 1024
-MAX_UPLOAD = 2 * 1024 * 1024
-MAX_TOKENS = 16384
+MAX_TOKENS = 65536
 TTL = 3600
 LOG = logging.getLogger("textleek")
 
@@ -42,9 +40,11 @@ def model_paths(run_name):
 
 def validate_archive(data):
     header, _ = codec.unpack_archive(data)
-    for key, limit in (("token_count", MAX_TOKENS), ("original_bytes", MAX_INPUT)):
-        if type(header.get(key)) is not int or not 0 <= header[key] <= limit:
+    for key in ("token_count", "original_bytes"):
+        if type(header.get(key)) is not int or header[key] < 0:
             raise ValueError(f"Archive {key} exceeds the local demo limit or is invalid.")
+    if header["token_count"] > MAX_TOKENS:
+        raise ValueError("Archive exceeds the limit of 65,536 tokens.")
     if type(header.get("block_tokens")) is not int or not 1 <= header["block_tokens"] <= 8192:
         raise ValueError("Invalid archive block size.")
     if header.get("runtime") != codec.RUNTIME:
@@ -86,8 +86,6 @@ class Jobs:
         if operation == "compress":
             if label not in self.paths:
                 raise ValueError("Choose General, Books, or Science.")
-            if len(data) > MAX_INPUT:
-                raise ValueError("The local demo accepts text files up to 64 KiB.")
             data.decode("utf-8", errors="strict")
         else:
             label = validate_archive(data)["model"]["label"]
@@ -145,7 +143,7 @@ class Jobs:
                 if row["operation"] == "compress":
                     text = data.decode("utf-8")
                     if len(tokenizer.encode(text, add_special_tokens=False)) > MAX_TOKENS:
-                        raise ValueError("Input exceeds the local demo limit of 16,384 tokens.")
+                        raise ValueError("Input exceeds the local demo limit of 65,536 tokens.")
                     self.update(key, stage="Compressing text")
                     output, info = codec.compress_text(text, model, tokenizer, self.identity,
                                                        block_tokens=256, show_progress=False)
@@ -222,10 +220,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length", "-1"))
-            if not 0 <= length <= MAX_UPLOAD:
+            if length < 0:
                 self.close_connection = True
-                self.json(413, {"error": "Upload exceeds the 2 MiB archive limit."})
-                return
+                raise ValueError("A valid Content-Length is required.")
             self.connection.settimeout(30)
             data = self.rfile.read(length)
             if len(data) != length:
@@ -246,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/api/health":
             self.json(200, {"status": "ok", "models": list(self.server.jobs.paths),
-                            "max_input_bytes": MAX_INPUT, "max_upload_bytes": MAX_UPLOAD})
+                            "max_tokens": MAX_TOKENS})
         elif path.startswith("/api/jobs/"):
             parts = path.strip("/").split("/")
             key = parts[2] if len(parts) >= 3 else ""

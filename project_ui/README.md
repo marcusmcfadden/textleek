@@ -26,7 +26,7 @@ Run the backend on port 8000, then run `npm run dev` here. Vite proxies `/api` t
 
 Files are sent to the Python server on this computer. The server binds to `127.0.0.1`, processes one job at a time, and caches the most recently loaded model. It reads the baseline and selected specialist paths from `../docs/experiments/domain_gpu_lr_v1/selected_models.json`. No model download or training occurs.
 
-Text input is limited to 64 KiB and 16,384 tokens; archive uploads to 2 MiB. Uploaded archives must also declare an original size/token count within these limits. Compression includes a full decode and exact-byte check before enabling download. Decompression verifies archive checksums and checkpoint/runtime compatibility. These limits keep this experimental CPU demo bounded; it is not an internet-facing production service.
+Text input and uploaded archives are limited to 65,536 tokens, with no file-size cap. Text token counts are checked after loading the selected tokenizer and before compression. Uploaded archives must declare a nonnegative original byte count and a token count within the limit. Compression includes a full decode and exact-byte check before enabling download. Decompression verifies archive checksums and checkpoint/runtime compatibility. These limits keep this experimental CPU demo bounded; it is not an internet-facing production service.
 
 Temporary inputs and outputs live in server memory; uploads are not written as files. Completed jobs expire after one hour when the job store is next accessed, and older completed jobs are evicted as newer jobs accumulate. Stopping the server clears them. Download results before leaving the page. The server logs job IDs/status and HTTP requests for local diagnosis.
 

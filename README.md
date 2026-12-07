@@ -1,4 +1,4 @@
-# <img src="project_ui/public/favicon.png" alt="textleek mascot" width="48" height="48"> textleek
+# textleek
 
 **Language models. Smaller text.**
 
@@ -14,18 +14,18 @@ Open **http://127.0.0.1:8000**. See [Quick Start](#quick-start) for first-time s
 
 ## Screenshots
 
-The desktop interface after restoring a `.leek` archive with the Books model and verifying exact byte recovery:
+Compressing `example.txt` with the Books model, showing model selection and the mascot during processing:
 
-![textleek desktop interface showing archive upload, automatic model detection, verified recovery, and a download button](docs/local_app_desktop.png)
+![textleek compressing example.txt with the Books model, mascot, and processing indicator](docs/textleek_compressing.png)
 
 <details>
-<summary>View the mobile layout</summary>
+<summary>View the start of compression</summary>
 
-<img src="docs/local_app_mobile.png" alt="textleek mobile interface showing the archive restoration workflow and verified result" width="390">
+![textleek beginning compression of example.txt with the Books model selected](docs/textleek_compression_start.png)
 
 </details>
 
-These screenshots are from the December 5, 2026 browser validation. The 36-byte sample expands to a 652-byte archive because metadata outweighs compression on tiny inputs; it demonstrates recovery rather than compression savings. See [Evaluation](#evaluation) for the document benchmark.
+Screenshots captured December 5, 2026. The app accepts up to 65,536 tokens with no file-size cap. These captures show an active job; see [Evaluation](#evaluation) for completed compression results.
 
 ## What it Does
 
@@ -41,25 +41,25 @@ To restore a file, the user supplies its `.leek` archive. The decoding system us
 
 The deployment must make the matching checkpoints, tokenizer files, and compatible inference environment available to the decoder. Model weights are shared infrastructure and are not included in each `.leek` archive. This makes the approach most relevant when sender and receiver already share the models or can reuse them across many files. For a single short transfer that also requires distributing hundreds of megabytes of weights, the total storage cost exceeds the archive savings.
 
-The supported input is valid UTF-8 text. Current inference runs sequentially on CPU, so larger files take substantially longer than conventional gzip compression. The local interface exposes upload, queued/running stage, completion, error, and download states. Text inputs are limited to 64 KiB and 16,384 tokens; archives to 2 MiB. The Python service binds only to `127.0.0.1` and processes one job at a time. Temporary uploads/results stay in memory; completed results expire after one hour when accessed, may be evicted after newer jobs, and disappear when the server stops. User accounts and public hosting are outside this local deployment.
+The supported input is valid UTF-8 text. Current inference runs sequentially on CPU, so larger files take substantially longer than conventional gzip compression. The local interface exposes upload, queued/running stage, completion, error, and download states. Text inputs and archived token counts are limited to 65,536 tokens, with no file-size cap. The Python service binds only to `127.0.0.1` and processes one job at a time. Temporary uploads/results stay in memory; completed results expire after one hour when accessed, may be evicted after newer jobs, and disappear when the server stops. User accounts and public hosting are outside this local deployment.
 
 ### Project files
 
-| File or directory                                                 | Purpose and current status                                                                                                                              |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [baseline_compression.ipynb](notebooks/baseline_compression.ipynb) | Base-model download, arithmetic codec, archive construction, round-trip demonstration, and correctness checks.                                          |
-| [finetuning.ipynb](notebooks/finetuning.ipynb)                     | Corpus preparation, independent full fine-tuning, checkpoint selection, learning curves, and cross-domain validation.                                   |
-| [comparison.ipynb](notebooks/comparison.ipynb)                     | Local three-model comparison, exact-byte verification, gzip reference, and exported results.                                                            |
-| `data/inputs/Bronckhorst.txt`                                     | Default comparison input: Rudyard Kipling's "The Bronckhorst Divorce-Case" (fiction), as identified in the file header. Download source and held-out status: **[TODO]**.                                                                        |
-| `data/inputs/Harry Potter and the Sorcerer's Stone.txt`           | Additional supplied text. No compression results for this file appear in the supplied notebook outputs. Provenance and permitted use: **[TODO]**. |
-| `project_ui/` | React interface connected to the local codec API. |
-| `src/codec.py`, `src/server.py` | Unchanged notebook codec definitions and local web/job server. |
-| `start_local.ps1` | Build the interface and launch the complete local app. |
-| `tests/test_local_app.py` | Real-model HTTP round-trip and error-handling checks. |
-| `environment.yml`                                               | Conda environment specification with Python 3.11, dependency constraints, and backend settings.                                                                                              |
-| `SETUP.md`                                                      | Windows environment, notebook kernel, and CUDA installation instructions.                                                                                                     |
-| `ATTRIBUTION.md`                                                | AI-assistance disclosure, team responsibilities, model/dataset/library references, and unresolved provenance items.                                                                              |
-| `data/`, `docs/`, `models/`, `src/`, `videos/`          | Contain corpus caches, experiment logs and charts, model configurations, and visual assets; experiment workflows live in notebooks; the local app uses `src/` and `project_ui/`. Large model weights remain local.                                                               |
+| File or directory                                                 | Purpose and current status                                                                                                                                                                                             |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [baseline_compression.ipynb](notebooks/baseline_compression.ipynb) | Base-model download, arithmetic codec, archive construction, round-trip demonstration, and correctness checks.                                                                                                         |
+| [finetuning.ipynb](notebooks/finetuning.ipynb)                     | Corpus preparation, independent full fine-tuning, checkpoint selection, learning curves, and cross-domain validation.                                                                                                  |
+| [comparison.ipynb](notebooks/comparison.ipynb)                     | Local three-model comparison, exact-byte verification, gzip reference, and exported results.                                                                                                                           |
+| `data/inputs/Bronckhorst.txt`                                   | Default comparison input: Rudyard Kipling's "The Bronckhorst Divorce-Case" (fiction), as identified in the file header. Download source and held-out status: **[TODO]**.                                         |
+| `data/inputs/Harry Potter and the Sorcerer's Stone.txt`         | Additional supplied text. No compression results for this file appear in the supplied notebook outputs. Provenance and permitted use: **[TODO]**.                                                                |
+| `project_ui/`                                                   | React interface connected to the local codec API.                                                                                                                                                                      |
+| `src/codec.py`, `src/server.py`                               | Unchanged notebook codec definitions and local web/job server.                                                                                                                                                         |
+| `start_local.ps1`                                               | Build the interface and launch the complete local app.                                                                                                                                                                 |
+| `tests/test_local_app.py`                                       | Real-model HTTP round-trip and error-handling checks.                                                                                                                                                                  |
+| `environment.yml`                                               | Conda environment specification with Python 3.11, dependency constraints, and backend settings.                                                                                                                        |
+| `SETUP.md`                                                      | Windows environment, notebook kernel, and CUDA installation instructions.                                                                                                                                              |
+| `ATTRIBUTION.md`                                                | AI-assistance disclosure, team responsibilities, model/dataset/library references, and unresolved provenance items.                                                                                                    |
+| `data/`, `docs/`, `models/`, `src/`, `videos/`          | Contain corpus caches, experiment logs and charts, model configurations, and visual assets; experiment workflows live in notebooks; the local app uses `src/` and `project_ui/`. Large model weights remain local. |
 
 ### How prediction becomes compression
 
@@ -150,15 +150,15 @@ Check for the exact-recovery `PASS` message. After a complete download, `OFFLINE
 
 Open `finetuning.ipynb` with a CUDA-enabled kernel and run the cells in order. The current run name is `domain_gpu_lr_v1`; each domain is trained independently at three learning rates.
 
-| Setting | Current GPU study |
-| ------- | ----------------: |
-| Training tokens per domain per epoch | 1,500,000 |
-| Validation tokens per domain | 32,768 |
-| Cached test tokens per domain | 32,768 |
-| Maximum epochs | 2 |
-| Batch size | 2 |
-| Gradient accumulation | 8 microbatches |
-| Learning-rate candidates | `2e-5`, `5e-5`, `1e-4` |
+| Setting                              |            Current GPU study |
+| ------------------------------------ | ---------------------------: |
+| Training tokens per domain per epoch |                    1,500,000 |
+| Validation tokens per domain         |                       32,768 |
+| Cached test tokens per domain        |                       32,768 |
+| Maximum epochs                       |                            2 |
+| Batch size                           |                            2 |
+| Gradient accumulation                |               8 microbatches |
+| Learning-rate candidates             | `2e-5`, `5e-5`, `1e-4` |
 
 All trials use weight decay `0.01`, warmup fraction `0.05`, gradient clipping `1.0`, seed `372`, and blocks of up to 256 target tokens. Validation runs every 50 optimizer updates and at epoch boundaries; early stopping follows three evaluations without improvement. The lowest saved validation loss selects a checkpoint within each trial and then the winning learning rate for each domain.
 
@@ -218,7 +218,7 @@ Results, timings, chart, and interpretation are exported to [docs/edge_cases/dom
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Transformers reports cached TensorFlow/JAX backends  | Restart the kernel and run backend settings before importing Transformers.                                    |
 | NumPy/TensorFlow binary compatibility errors         | Use the isolated environment and notebook NumPy constraint; restart after installation.                       |
-| Missing local checkpoint in comparison               | Complete both training searches; check `RUN_NAME`, manifest paths, and saved checkpoint weights.                                |
+| Missing local checkpoint in comparison               | Complete both training searches; check `RUN_NAME`, manifest paths, and saved checkpoint weights.            |
 | Files save in unexpected folders                     | Check `Path.cwd()` and make `WORK_DIR` absolute if needed. All notebooks must resolve the same workspace. |
 | Partial training output or mismatched saved settings | Choose a new run name, or move the partial output aside before restarting that domain.                        |
 | Checkpoint/runtime mismatch while decoding           | Restore the checkpoint, tokenizer, and numerical environment used to encode the archive.                      |
@@ -260,22 +260,22 @@ The current `domain_gpu_lr_v1` corpus contains 1,500,000 training tokens and 32,
 
 The six completed trials report the following best trained validation losses and training durations:
 
-| Domain | Learning rate | Validation loss | Training seconds |
-| ------ | ------------: | --------------: | ---------------: |
-| Science | `2e-5` | **2.974939** | 1,845.85 |
-| Science | `5e-5` | 2.976286 | 1,337.08 |
-| Science | `1e-4` | 3.004629 | 1,124.69 |
-| Books | `2e-5` | **3.058177** | 1,982.32 |
-| Books | `5e-5` | 3.059615 | 687.86 |
-| Books | `1e-4` | 3.074040 | 692.41 |
+| Domain  | Learning rate |    Validation loss | Training seconds |
+| ------- | ------------: | -----------------: | ---------------: |
+| Science |      `2e-5` | **2.974939** |         1,845.85 |
+| Science |      `5e-5` |           2.976286 |         1,337.08 |
+| Science |      `1e-4` |           3.004629 |         1,124.69 |
+| Books   |      `2e-5` | **3.058177** |         1,982.32 |
+| Books   |      `5e-5` |           3.059615 |           687.86 |
+| Books   |      `1e-4` |           3.074040 |           692.41 |
 
 The selected checkpoints produce this cross-domain validation matrix:
 
-| Model | Science validation loss | Books validation loss |
-| ----- | ----------------------: | --------------------: |
-| Base | 3.051494 | 3.194815 |
-| Science specialist (`2e-5`) | **2.974942** | 3.215007 |
-| Books specialist (`2e-5`) | 3.115986 | **3.058177** |
+| Model                         | Science validation loss | Books validation loss |
+| ----------------------------- | ----------------------: | --------------------: |
+| Base                          |                3.051494 |              3.194815 |
+| Science specialist (`2e-5`) |      **2.974942** |              3.215007 |
+| Books specialist (`2e-5`)   |                3.115986 |    **3.058177** |
 
 Loss is token-weighted next-token cross entropy in nats/token; lower is better. Selected within-domain perplexities are approximately **19.59** for science and **21.29** for books. Each specialist improves its own domain and regresses on the other. These validation subsets select checkpoints and learning rates; they are not final held-out test results. The small difference between science's trial loss and reloaded cross-domain loss reflects the separately recorded evaluations.
 
@@ -283,12 +283,12 @@ Loss is token-weighted next-token cross entropy in nats/token; lower is better. 
 
 All neural rows process the same 11,295-byte, 3,113-token input and pass exact-byte recovery. The block size is 256 tokens. Both specialists are the validation-selected `2e-05` checkpoints. A full comparison rerun on December 4, 2026 verified recovery from all three saved `.leek` archives and passed all 16 arithmetic-coder round-trip checks; the measurements below come from that rerun.
 
-| Predictor | Payload bytes | Full archive bytes | Payload reduction vs. base | Encode seconds | Decode seconds | Exact recovery |
-| --------- | ------------: | -----------------: | -------------------------: | -------------: | -------------: | -------------- |
-| Base | 1,842 | 2,484 | 0.00% | 172.01 | 170.58 | Yes |
-| Books (`fiction`) | 1,786 | 2,427 | 3.04% | 172.00 | 177.53 | Yes |
-| Science | 1,862 | 2,503 | -1.09% | 173.10 | 170.93 | Yes |
-| gzip reference | N/A | 5,207 | N/A | 0.000774 | 0.000384 | Yes |
+| Predictor           | Payload bytes | Full archive bytes | Payload reduction vs. base | Encode seconds | Decode seconds | Exact recovery |
+| ------------------- | ------------: | -----------------: | -------------------------: | -------------: | -------------: | -------------- |
+| Base                |         1,842 |              2,484 |                      0.00% |         172.01 |         170.58 | Yes            |
+| Books (`fiction`) |         1,786 |              2,427 |                      3.04% |         172.00 |         177.53 | Yes            |
+| Science             |         1,862 |              2,503 |                     -1.09% |         173.10 |         170.93 | Yes            |
+| gzip reference      |           N/A |              5,207 |                        N/A |       0.000774 |       0.000384 | Yes            |
 
 The books specialist has the smallest archive: 2,427 bytes versus the baseline's 2,484 bytes, a 2.29% reduction (3.04% for payload alone). Science produces a 2,503-byte archive, 0.76% larger than baseline. Improved domain-validation loss therefore does not guarantee improved compression on this particular input. All three neural archives are smaller than gzip under the assumption of a pre-shared model, but take substantially longer to encode and decode.
 
@@ -308,15 +308,15 @@ Comparison timings include tokenization for encoding and parsing/reconstruction 
 
 ### Completed evaluation and optional extensions
 
-| Item                                                                   | Status                                                                  |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Additional held-out science/books test scores                               | Optional extension: cached test subsets have not been scored; validation and compression tests are complete.          |
-| Multiple independent test documents per domain                         | Optional extension: the recorded compression benchmark uses one document. |
-| Three-configuration hyperparameter study                               | Completed: three learning rates per domain; see the GPU study above.            |
-| Repeated timing trials and variability                                 | Optional extension: existing timings are single-run measurements.                                                        |
-| Hardware and training duration | Recorded training GPU: RTX 4070 Laptop GPU. Current workstation: Intel Core i7-12700H, 31.64 GiB usable RAM. Per-trial durations are reported above; VRAM capacity was not recorded.                                                        |
-| Run exports and checkpoint availability | GPU study exports and source revisions are present; large weights require local generation or separate distribution.                                                        |
-| Comparison chart or screenshots committed to the repository            | Comparison chart and separate science/books learning curves are present under `docs/`. |
+| Item                                                        | Status                                                                                                                                                                               |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Additional held-out science/books test scores               | Optional extension: cached test subsets have not been scored; validation and compression tests are complete.                                                                         |
+| Multiple independent test documents per domain              | Optional extension: the recorded compression benchmark uses one document.                                                                                                            |
+| Three-configuration hyperparameter study                    | Completed: three learning rates per domain; see the GPU study above.                                                                                                                 |
+| Repeated timing trials and variability                      | Optional extension: existing timings are single-run measurements.                                                                                                                    |
+| Hardware and training duration                              | Recorded training GPU: RTX 4070 Laptop GPU. Current workstation: Intel Core i7-12700H, 31.64 GiB usable RAM. Per-trial durations are reported above; VRAM capacity was not recorded. |
+| Run exports and checkpoint availability                     | GPU study exports and source revisions are present; large weights require local generation or separate distribution.                                                                 |
+| Comparison chart or screenshots committed to the repository | Comparison chart and separate science/books learning curves are present under `docs/`.                                                                                             |
 
 Deduplication does not detect near duplicates or overlap with base-model pretraining. The held-out status of the default comparison document has not been established. PG-19 is not fiction-only, and no results support claims about all books, all scientific text, or large-scale deployment. Sequential CPU inference is slow; full-book comparisons can take substantial time. The archive format is experimental and depends on matched numerical behavior.
 
@@ -334,10 +334,10 @@ Completed evaluation includes six learning-rate trials, within-domain and cross-
 
 Responsibilities were divided as follows:
 
-| Team member     | Contributions                                                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------------ |
-| Paul Hletko     | Developed the initial baseline compression, fine-tuning, and comparison notebooks; selected SmolLM2-135M and sourced books for validation; established the initial workflow for token prediction, arithmetic-coded archives, and exact text recovery; implemented the original domain-training and three-model comparison functionality, including compressed-size measurements, runtime reporting, and a gzip reference, providing the foundation for the later GPU study and comparison updates. |
-| Marcus McFadden | Rebuilt the fine-tuning notebook for CUDA GPU training with independent science/books learning-rate searches, validation-based checkpoint selection, and experiment exports; updated comparison with explicit input-file selection and automatic loading of selected checkpoints; debugged reproducibility and environment issues, executed training and the latest compression comparison, connected the React interface to a local Python job server for verified archive uploads/downloads and restoration, and maintained the README and dependency specifications.                                                                                     |
+| Team member     | Contributions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Paul Hletko     | Developed the initial baseline compression, fine-tuning, and comparison notebooks; selected SmolLM2-135M and sourced books for validation; established the initial workflow for token prediction, arithmetic-coded archives, and exact text recovery; implemented the original domain-training and three-model comparison functionality, including compressed-size measurements, runtime reporting, and a gzip reference, providing the foundation for the later GPU study and comparison updates.                                                                      |
+| Marcus McFadden | Rebuilt the fine-tuning notebook for CUDA GPU training with independent science/books learning-rate searches, validation-based checkpoint selection, and experiment exports; updated comparison with explicit input-file selection and automatic loading of selected checkpoints; debugged reproducibility and environment issues, executed training and the latest compression comparison, connected the React interface to a local Python job server for verified archive uploads/downloads and restoration, and maintained the README and dependency specifications. |
 
 ### AI assistance and source attribution
 

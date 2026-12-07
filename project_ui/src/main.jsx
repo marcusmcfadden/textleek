@@ -89,11 +89,6 @@ function App() {
       setMessage(compress ? 'Choose a UTF-8 .txt file.' : 'Choose a .leek archive.');
       return;
     }
-    const limit = compress ? 65536 : 2097152;
-    if (selected.size > limit) {
-      setMessage(compress ? 'Choose a text file up to 64 KiB for this local demo.' : 'Choose an archive up to 2 MiB.');
-      return;
-    }
     setJob(null);
     setFile(selected);
     setMessage('');
@@ -119,7 +114,7 @@ function App() {
             <section className="model-section" aria-labelledby="model-heading"><h2 id="model-heading">Prediction model</h2>{compress ? <><div className="model-options">{models.map(([name, description]) => <label className={`model-option${model === name ? ' selected' : ''}`} key={name}><input type="radio" name="prediction-model" value={name} checked={model === name} disabled={busy} onChange={() => { setModel(name); setJob(null); setMessage(''); }} /><span><strong>{name}</strong><small>{description}</small></span></label>)}</div><p className="model-hint">The best model depends on your text.</p></> : <p className="model-hint">The archive identifies its model. textleek restores it with the matching local checkpoint and checks the recovered bytes.</p>}</section>
           </div>
           <div className="workspace-bottom">
-            <aside className="processing-note"><Icon type="clock" size={23} /><div><strong>Processing can take several minutes</strong><p>Runs on this computer. Text limit: 64 KiB and 16,384 tokens. Archive upload limit: 2 MiB.</p></div></aside>
+            <aside className="processing-note"><Icon type="clock" size={23} /><div><strong>Processing can take several minutes</strong><p>Runs on this computer. Limit: 65,536 tokens. No file-size cap. Token count is checked by the server.</p></div></aside>
             <div className="action-row"><span className="output"><strong>Output:</strong> {compress ? '.leek archive' : 'original .txt file'}</span><button className="primary" disabled={!file || busy} onClick={processFile}>{busy ? 'Processing...' : compress ? 'Compress text' : 'Decompress text'}<Icon type="arrow" size={21} /></button></div>
             {busy && <section className="loading-panel" aria-labelledby="loading-title" aria-live="polite"><div className="loading-art" aria-hidden="true"><img className="loading-animation" src={loadingGif} alt="" /><img className="loading-still" src="/favicon.png" alt="" /></div><div className="loading-body"><div className="loading-heading"><h3 id="loading-title">A little less weight, in the making.</h3><span className="preview-badge">{job?.status === 'queued' ? 'Queued' : 'Processing'}</span></div><p className="loading-detail">{file?.name}</p><div className="loading-track" role="progressbar" aria-label="File processing in progress" aria-describedby="processing-stage"><span /></div><p className="loading-disclaimer" id="processing-stage">{submitting ? 'Uploading to your local codec...' : job?.stage}. Keep this page and the Python server open.</p></div></section>}
             {job?.status === 'completed' && <section className="result-panel" aria-live="polite"><h3>Exact recovery verified</h3><p>{job.download_name} is ready. Model: {{ baseline: 'General', fiction: 'Books', science: 'Science' }[job.model]}.</p><dl className="result-metrics"><div><dt>Original</dt><dd>{job.metrics.original_bytes.toLocaleString()} bytes</dd></div><div><dt>Archive</dt><dd>{job.metrics.archive_bytes.toLocaleString()} bytes</dd></div>{job.metrics.saving_percent != null && <div><dt>Space saved</dt><dd>{job.metrics.saving_percent.toFixed(2)}%</dd></div>}<div><dt>Processing</dt><dd>{job.metrics.processing_seconds.toFixed(1)} seconds</dd></div></dl>{job.metrics.saving_percent < 0 && <p>For this input, archive metadata and coding costs exceed the space saved.</p>}<a className="primary download-link" href={`/api/jobs/${job.id}/download`} download={job.download_name}>Download {compress ? '.leek archive' : 'restored text'}<Icon type="arrow" size={20} /></a><p className="retention-note">Download now. Results are held in local server memory for up to one hour, may be evicted after newer jobs, and are cleared when the server stops.</p></section>}
