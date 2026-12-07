@@ -95,9 +95,30 @@ For a fresh checkout, prepare these dependencies first:
 
 - **Python 3.11 or 3.12** and the packages in `requirements.txt`, installed using the commands below.
 - **Node.js with npm**, compatible with Vite's declared Node requirement: `^20.19.0 || >=22.12.0`.
-- **All three model checkpoints and their tokenizers**: baseline, Books, and Science. Large weight files are excluded from Git; obtain matching checkpoints or generate them with the notebooks. Update the paths in [selected_models.json](docs/experiments/domain_gpu_lr_v1/selected_models.json) when moving the project.
+- **The shared frozen release:** run [download_models.ipynb](notebooks/download_models.ipynb) once to download the pinned baseline, Books and Science checkpoints. Release sources and full commit SHAs live in [models/shared_models.json](models/shared_models.json). The published Books/Science repositories are pinned to fixed revisions. The notebook and server never fall back to older local models.
 
 The launcher installs frontend dependencies with `npm ci` when `project_ui/node_modules` is missing, builds React, and serves the UI and API together. No additional Python web framework is required. Website inference runs on CPU; CUDA is needed for the fine-tuning notebook, not for starting the site.
+
+### Download the same models on every machine
+
+1. The shared checkpoints are published at [CS372Project/textleek_books](https://huggingface.co/CS372Project/textleek_books) and [CS372Project/textleek_science](https://huggingface.co/CS372Project/textleek_science), including weights, model configuration and tokenizer files.
+2. Use the committed `models/shared_models.json` as-is. It pins Books to `c38fcc60b9e1fb66fbe27ac563a0a549efe4057e` and Science to `dbbc5f46caa90c0acca5d13e32e9c2e3ab5445eb`. Everyone uses the same values; future releases require deliberately updating these pins. Moving branches such as `main` are rejected.
+3. Run `notebooks/download_models.ipynb` in the project Python environment. It installs `models/frozen_books`, `models/frozen_science` and the pinned upstream baseline in `models/frozen_baseline`. Full models are downloaded locally; inference does not call a hosted API.
+4. Build/start the website normally. The server verifies release receipts and file hashes before loading any model. Missing, changed or unverified models stop startup rather than selecting a substitute. No `--run-name` override is supported for the website.
+
+Download once per release. Verified folders can be reused offline. Incomplete downloads stay in `.partial` folders; move those aside before retrying. For a deliberate release change, move existing frozen folders aside and retain old checkpoints needed for old archives. Do not rename older experiment models into the frozen folders. The existing experiment reports remain historical evidence; their scores must not be attributed to a different shared release.
+
+The download notebook uses Hugging Face `snapshot_download` with fixed commit revisions ([documentation](https://huggingface.co/docs/huggingface_hub/v0.34.6/guides/download)). The baseline pin matches this project's recorded upstream commit. Shared weights ensure the same checkpoints, not cross-platform numerical identity: archive runtime checks remain enforced, and Mac/Windows/Linux archives may still be incompatible.
+
+On macOS, after preparing `.venv-mac` and running the download notebook:
+
+```sh
+cd project_ui
+npm ci
+npm run build
+cd ..
+.venv-mac/bin/python src/server.py
+```
 
 ### 1. Prepare Python and Jupyter
 
@@ -128,7 +149,7 @@ With the project Python environment, Node.js/npm, and saved model checkpoints av
 
 Open **http://127.0.0.1:8000**. Select a `.txt` file and General, Books, or Science, then compress and download the verified `.leek` archive. Switch to Decompress and upload that archive; its matching model is detected automatically. Keep the server terminal open and press Ctrl+C to stop it. Tiny inputs may expand because of metadata.
 
-The launcher builds the UI and starts the Python server. After building once, you can start the existing build directly with `.\.venv\Scripts\python.exe src/server.py`. No additional Python packages beyond `requirements.txt` are needed. Model selections come from `docs/experiments/domain_gpu_lr_v1/selected_models.json`; update absolute paths if moving the project. See [project_ui/README.md](project_ui/README.md) for limits, retention, and frontend development instructions.
+The launcher builds the UI and starts the Python server. After building once, you can start the existing build directly with `.\.venv\Scripts\python.exe src/server.py`. No additional Python packages beyond `requirements.txt` are needed. Website model selection comes only from `models/shared_models.json`, using repository-relative frozen folders and pinned Hugging Face commit SHAs. Experiment manifests and machine-specific paths do not select website models. See [project_ui/README.md](project_ui/README.md) for limits, retention, and frontend development instructions.
 
 Real-model HTTP integration checks are available with `.\.venv\Scripts\python.exe tests/test_local_app.py`. They exercise all three model round trips and compatibility with an existing notebook archive. The `.leek` framing and deterministic CPU settings are unchanged from the notebook codec. Local validation on December 5, 2026 passed all four HTTP test groups with real checkpoints and a browser upload/compress/download/restore cycle. See [validation record](docs/local_app_browser_check.json), [desktop screenshot](docs/local_app_desktop.png), and [mobile screenshot](docs/local_app_mobile.png).
 
@@ -177,7 +198,7 @@ The best trained validation checkpoint is saved even if it is worse than the bas
 Open `comparison.ipynb` from the repository root or `notebooks/`. Section 2 separates input selection from model selection:
 
 1. **2a. Choose the text file:** run the cell to list `.txt` files in `data/inputs/`. Set `INPUT_FILE` to a listed filename (default: `"Bronckhorst.txt"`) or an absolute path to another UTF-8 file, then rerun the cell. It confirms the selected path and processes the entire file.
-2. **2b. Choose the training experiment:** set `RUN_NAME` (default: `"domain_gpu_lr_v1"`). The cell reads `docs/experiments/<RUN_NAME>/selected_models.json`, requires both domain searches to be complete, and loads the baseline plus each domain's lowest-validation-loss checkpoint. The current winners both use `2e-05`; future selections follow the manifest automatically.
+2. **2b. Choose shared models or a historical experiment:** `USE_SHARED_MODELS = True` uses the same frozen release as the website after running the download notebook. Set it to `False` explicitly to reproduce a historical `RUN_NAME` using `docs/experiments/<RUN_NAME>/selected_models.json`; historical absolute paths may need adjustment.
 
 The label `fiction` means the **books specialist**; it does not establish fiction-only training. To compare a specific alternative checkpoint, override its entry immediately after `MODEL_PATHS`, for example:
 

@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import codec
+from shared_models import shared_model_paths
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "project_ui" / "dist"
@@ -27,17 +28,9 @@ TTL = 3600
 LOG = logging.getLogger("textleek")
 
 
-def model_paths(run_name):
-    manifest = ROOT / "docs" / "experiments" / run_name / "selected_models.json"
-    selected = json.loads(manifest.read_text(encoding="utf-8"))
-    if not all(selected.get(f"{domain}_completed") is True for domain in ("books", "science")):
-        raise ValueError("Complete both fine-tuning searches before starting textleek.")
-    paths = {label: Path(selected[key]) for label, key in
-             (("baseline", "baseline"), ("fiction", "books"), ("science", "science"))}
-    for label, folder in paths.items():
-        if not (folder / "config.json").is_file() or not list(folder.glob("*.safetensors")):
-            raise ValueError(f"Missing local {label} checkpoint: {folder}. Update {manifest}.")
-    return paths
+def model_paths():
+    # All app instances use the same pinned release, never experiment paths.
+    return shared_model_paths(ROOT)
 
 
 def validate_archive(data):
@@ -280,10 +273,9 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description="Run textleek locally on this computer.")
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--run-name", default="domain_gpu_lr_v1")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    paths = model_paths(args.run_name)
+    paths = model_paths()
     if not (DIST / "index.html").is_file():
         raise SystemExit("Build the interface first: cd project_ui; npm run build")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)

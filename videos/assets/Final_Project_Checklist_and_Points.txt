@@ -27,8 +27,8 @@ Core ML Fundamentals
     Evidence: finetuning.ipynb; data/domain_gpu_lr_v1/split_summary.json: disjoint documents; token split 1,500,000/32,768/32,768 (95.81%/2.09%/2.09%).
 [x] Tracked and visualized training curves showing loss and/or metrics over time (3 pts)
     Evidence: docs/experiments/domain_gpu_lr_v1/: science/books learning-curve PNGs and per-trial training logs.
-[x] Used appropriate data loading with batching and shuffling (PyTorch DataLoader or equivalent) (3 pts)
-    Evidence: finetuning.ipynb: DataLoader batching, seeded training shuffle, and validation without shuffling.
+[ ] Used appropriate data loading with batching and shuffling (PyTorch DataLoader or equivalent) (3 pts)
+    Evidence: finetuning.ipynb: DataLoader batching, seeded training shuffle, and validation without shuffling. Implemented but not selected: the 10-point local web application claim takes this slot to retain 15 ML selections.
 [ ] Created baseline model for comparison (e.g., constant prediction, random, simple heuristic) (3 pts)
 [x] Applied regularization techniques to prevent overfitting (at least two of: L1/L2 penalty, dropout, early stopping) (5 pts)
     Evidence: finetuning.ipynb; GPU config.json: AdamW weight decay 0.01 and early stopping (patience 3).
@@ -136,7 +136,8 @@ Advanced System Integration
 [ ] Designed and implemented custom architecture combining elements from multiple paradigms (e.g., transformer + CNN, attention + RNN) (10 pts)
 
 Deployment & Production
-[ ] Deployed model as functional web application with user interface (10 pts)
+[x] Deployed model as functional web application with user interface (10 pts)
+    Evidence: project_ui/src/main.jsx and src/server.py: browser file upload, General/Books/Science model selection, queued processing, verified archive download, and restoration using the archive model identity. tests/test_local_app.py and docs/local_app_browser_check.json record real-model HTTP/browser round trips. Local Mac server started and /api/health returned status ok on December 5, 2026; docs/experiments/local_available/selected_models.json selects the available baseline and older domain_ft_v1 specialists. This is a locally deployed web app, not a public hosted service; acceptance is subject to instructor interpretation. Record the end-to-end workflow in the demo video.
 [ ] Implemented production-grade deployment (evidence of at least two considerations such as rate limiting, caching, monitoring, error handling, logging) (10 pts)
 [ ] Deployed model to edge device or embedded system (Raspberry Pi, mobile device, microcontroller) with documented evidence of working deployment (10 pts)
 
@@ -233,7 +234,18 @@ Technical Coherence (2 points each)
 [ ] Clean codebase with readable code and no extraneous, stale, or unused files (2 pts)
 
 REVIEW NOTES
-- Selected: Machine Learning 15 items / 66 points; Following Directions 7 points; Cohesion 14 points (category cap 15).
+- Selected: Machine Learning 15 items / 73 points (cap 73); Following Directions 7 points (cap 15); Cohesion 14 points (cap 15). Total currently claimed: 94 points out of 100; category maxima permit 103.
+- Selection update, December 5, 2026: replaced the 3-point batching/shuffling selection with the 10-point locally deployed functional web application selection. Batching/shuffling remains implemented but unclaimed; no 16th ML selection was added.
 - These are evidence-based self-assessment selections, subject to instructor grading; no submission is claimed.
 - Generic preprocessing and fine-tuning items are left unchecked to avoid duplicate claims.
 - Videos, reflection, and formal self-assessment submission remain unverified or incomplete. ATTRIBUTION.md is populated; outstanding provenance details are explicitly identified.
+
+
+REMAINING WORK TO REACH CATEGORY MAXIMA
+- Current claims are an evidence-based estimate, not awarded grades. The original handout/template controls where this transcription is ambiguous.
+- Machine Learning: already at 73/73 with 15 selections, assuming the local web app is accepted. Additional ML features cannot increase this category above its cap. Do not additionally count the same app under production-grade deployment.
+- Following Directions: currently 7/15. Complete and submit the editable self-assessment .docx using the required template, with at most 15 ML claims, precise evidence pointers, names/NetIDs, project title, and repository link (+3). Record the required demo (+2) and technical walkthrough (+2), and add their direct links to README.md (+1). These add 8 points to reach the 15-point cap. Also complete each student's required personal reflection; the two local rubric summaries disagree on its value (2 versus 3), but it should be submitted regardless. Verify required video lengths against the original handout.
+- Cohesion: currently 14/15. A demo clearly explaining why the project matters to non-specialists supports another 3 points; a walkthrough showing how the components work together supports another 2. Either can fill the remaining 1 point after the cap.
+- Finish the evidence supporting existing documentation claims: add Mac setup/start instructions and identify the local model configuration separately from the GPU-study selections; resolve missing acquisition/attribution details for source texts and visual assets; reconcile the README benchmark timings with the saved comparison export.
+- Preserve a successful browser upload -> compress -> download -> restore demonstration with exact-byte recovery. The earlier browser record used the selected GPU-study checkpoints; the Mac currently uses older local domain_ft_v1 specialists, so distinguish those runs and do not attribute the GPU-study benchmark results to the Mac model selection.
+- With accepted evidence and completed submission materials, category totals can reach 73 + 15 + 15 = 103 points, reported out of 100. Public hosting and additional training are not explicitly required by the rubric text recorded here.

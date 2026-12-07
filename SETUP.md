@@ -32,3 +32,7 @@ To launch JupyterLab without activating the environment:
 PowerShell paths should end with `requirements.txt`, with no trailing backslash.
 Use `python -m pip` with the intended interpreter to avoid installing into a
 different Python version.
+
+## Shared website checkpoints
+
+After installing requirements, run `notebooks/download_models.ipynb`. The published `CS372Project/textleek_books` and `CS372Project/textleek_science` repositories and their full commit SHAs are already pinned in `models/shared_models.json`; use that configuration as-is. This installs the same verified `frozen_baseline`, `frozen_books` and `frozen_science` folders on every machine. The website no longer uses absolute training-experiment paths. Do not use `--run-name` for the server. See the README download section for release changes, partial downloads and runtime compatibility.

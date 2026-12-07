@@ -6,7 +6,7 @@
 - `models/`: baseline and trained checkpoints, tokenizer/configuration files, and training summaries.
 - `project_ui/`: React interface, Vite configuration, and local-app instructions.
 - `tests/`: real-model local HTTP integration checks.
-- `notebooks/`: baseline compression, GPU fine-tuning study, and model comparison notebooks.
+- `notebooks/`: shared frozen-model download, baseline compression, GPU fine-tuning study, and model comparison notebooks.
 - `videos/`: demo and technical walkthrough videos (add when recorded).
 - `docs/experiments/<RUN_NAME>/`: experiment settings, training histories, learning curves, and learning-rate search results.
 - `docs/comparisons/`: comparison tables, charts, compressed archives, and recovered text.
@@ -14,6 +14,6 @@
 
 Launch notebooks from the repository root or `notebooks/`. In a temporary browser runtime, set `PROJECT_ROOT` in the settings cell to a persistent project folder. Run the installation cell, restart the kernel, then run from the top.
 
-For the new GPU study, update the comparison notebook's `MODEL_PATHS` using `docs/experiments/<RUN_NAME>/selected_models.json` after training completes. The default comparison paths still identify the existing CPU models.
+The website and default comparison use `models/shared_models.json`: pinned Hugging Face revisions downloaded by `notebooks/download_models.ipynb` into `models/frozen_baseline`, `models/frozen_books` and `models/frozen_science`. Downloaded files and receipts remain local; the shared source configuration is versioned. Default shared comparisons export under `docs/comparisons/frozen_shared/` so historical experiments are preserved. Training selection manifests are used only by the comparison notebook's explicit historical mode, never by the website.
 
 Existing saved JSON results retain the original absolute paths as historical run metadata. The files have moved; use the layout above to locate them. Original executed notebooks are preserved in `docs/notebook_backups/before_repository_layout/`. Working notebooks have cleared outputs to avoid displaying outdated paths or results.

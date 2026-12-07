@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "models": {
+    "baseline": {
+      "repo_id": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "folder": "frozen_baseline"
+    },
+    "books": {
+      "repo_id": "CS372Project/textleek_books",
+      "revision": "c38fcc60b9e1fb66fbe27ac563a0a549efe4057e",
+      "folder": "frozen_books"
+    },
+    "science": {
+      "repo_id": "CS372Project/textleek_science",
+      "revision": "dbbc5f46caa90c0acca5d13e32e9c2e3ab5445eb",
+      "folder": "frozen_science"
+    }
+  }
+}

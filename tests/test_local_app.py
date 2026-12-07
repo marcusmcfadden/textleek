@@ -21,7 +21,7 @@ class LocalAppTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.http = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
-        cls.http.jobs = server.Jobs(server.model_paths("domain_gpu_lr_v1"))
+        cls.http.jobs = server.Jobs(server.model_paths())
         cls.base = f"http://127.0.0.1:{cls.http.server_port}"
         threading.Thread(target=cls.http.serve_forever, daemon=True).start()
 
@@ -90,13 +90,12 @@ class LocalAppTest(unittest.TestCase):
                 self.assertEqual(restored, raw)
                 print(f"PASS: HTTP upload -> {label} .leek -> downloaded original bytes", flush=True)
 
-    def test_04_empty_and_existing_notebook_archive(self):
+    def test_04_empty_and_corrupt_archive(self):
         _, packed = self.finish(self.submit("compress", b"", "empty.txt"))
         _, restored = self.finish(self.submit("decompress", packed, "empty.leek"))
         self.assertEqual(restored, b"")
-        folder = ROOT / "docs/edge_cases/domain_gpu_lr_v1_block256"
-        _, restored = self.finish(self.submit("decompress", (folder / "baseline_one_character.leek").read_bytes(), "notebook.leek"))
-        self.assertEqual(restored, b"a")
+        # Historical archives use older checkpoints/runtime and are not release fixtures.
+        # test_03 verifies archives with each current pinned shared model.
         damaged = bytearray(packed)
         damaged[-1] ^= 1
         query = "/api/jobs?operation=decompress&filename=damaged.leek"
