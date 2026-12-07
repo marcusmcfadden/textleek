@@ -2,7 +2,7 @@
 
 **Language models. Smaller text.**
 
-textleek is a lossless text-compression web application built with React, Python, and SmolLM2-135M. Upload UTF-8 text, choose General, Books, or Science, and download a verified `.leek` archive. Upload the archive to restore the original bytes exactly. This CS372 project also includes three notebooks for the baseline codec, domain fine-tuning, and comparison against gzip.
+textleek is a lossless text-compression web application built with React, Python, and SmolLM2-135M. Upload UTF-8 text, choose General, Books, or Science, and download a verified `.leek` archive. Upload the archive to restore the original bytes exactly. Run the single [model download notebook](notebooks/download_models.ipynb) to get all three ready-to-use models. Three additional notebooks cover the baseline codec, domain fine-tuning, and comparison against gzip.
 
 With the environment and saved models already installed, start the complete app from the project root:
 
@@ -35,7 +35,7 @@ The project investigates whether adapting a small language model to a text domai
 
 The project includes Jupyter experiment notebooks and a local web application. `project_ui/` provides the React interface; `src/server.py` serves the built UI and runs the codec in background jobs on this computer. A public hosted service is not provided.
 
-A user selects a UTF-8 text file and a compression model: the original SmolLM2 baseline, the books specialist, or the science specialist. The local service tokenizes the complete text, predicts token probabilities, and applies arithmetic coding to create a downloadable `.leek` archive. The web app processes one selected model per job and reports archive size, space savings, processing time, and exact-recovery status. The comparison notebook separately processes the same file with all three models and a gzip reference. The experiment's validation-selected checkpoints provide the default specialists; they are not automatically the best compressors for every input.
+A user selects a UTF-8 text file and a compression model: the original SmolLM2 baseline, the books specialist, or the science specialist. The local service tokenizes the complete text, predicts token probabilities, and applies arithmetic coding to create a downloadable `.leek` archive. The web app processes one selected model per job and reports archive size, space savings, processing time, and exact-recovery status. The comparison notebook separately processes the same file with all three models and a gzip reference. The default specialists come from the pinned shared Hugging Face release; they are not automatically the best compressors for every input.
 
 To restore a file, the user supplies its `.leek` archive. The decoding system uses the matching model and tokenizer to reconstruct the token sequence, converts it back to UTF-8, and verifies the recovered byte count and SHA-256 checksum. A successful recovery preserves the original text bytes, including line endings and any UTF-8 byte-order mark. The archive records the model identity, numerical environment, and coding settings required for recovery. The notebook's optional independent-decoding cell demonstrates this operation without supplying the original text.
 
@@ -47,6 +47,7 @@ The supported input is valid UTF-8 text. Current inference runs sequentially on 
 
 | File or directory                                                 | Purpose and current status                                                                                                                                                                                             |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [download_models.ipynb](notebooks/download_models.ipynb) | The only notebook needed for website setup: downloads and verifies all three shared models. |
 | [baseline_compression.ipynb](notebooks/baseline_compression.ipynb) | Base-model download, arithmetic codec, archive construction, round-trip demonstration, and correctness checks.                                                                                                         |
 | [finetuning.ipynb](notebooks/finetuning.ipynb)                     | Corpus preparation, independent full fine-tuning, checkpoint selection, learning curves, and cross-domain validation.                                                                                                  |
 | [comparison.ipynb](notebooks/comparison.ipynb)                     | Local three-model comparison, exact-byte verification, gzip reference, and exported results.                                                                                                                           |
@@ -57,7 +58,7 @@ The supported input is valid UTF-8 text. Current inference runs sequentially on 
 | `start_local.ps1`                                               | Build the interface and launch the complete local app.                                                                                                                                                                 |
 | `tests/test_local_app.py`                                       | Real-model HTTP round-trip and error-handling checks.                                                                                                                                                                  |
 | `environment.yml`                                               | Conda environment specification with Python 3.11, dependency constraints, and backend settings.                                                                                                                        |
-| `SETUP.md`                                                      | Windows environment, notebook kernel, and CUDA installation instructions.                                                                                                                                              |
+| `SETUP.md`                                                      | Windows/macOS setup, the single model download notebook, website startup, and optional CUDA training instructions.                                                                                                                                              |
 | `ATTRIBUTION.md`                                                | AI-assistance disclosure, team responsibilities, model/dataset/library references, and unresolved provenance items.                                                                                                    |
 | `data/`, `docs/`, `models/`, `src/`, `videos/`          | Contain corpus caches, experiment logs and charts, model configurations, and visual assets; experiment workflows live in notebooks; the local app uses `src/` and `project_ui/`. Large model weights remain local. |
 
@@ -80,80 +81,72 @@ A receiver must already have the matching checkpoint, tokenizer, codec, and nume
 
 ## Quick Start
 
-### Start the website
+**To get the models, run only [notebooks/download_models.ipynb](notebooks/download_models.ipynb), from top to bottom.** It downloads and verifies General (baseline), Books and Science. You do not need to train anything, run the other notebooks, copy checkpoints, or edit model paths.
 
-On this computer, run in PowerShell:
+1. **Install dependencies:** Python 3.11 or 3.12, packages from `requirements.txt`, and Node.js/npm compatible with Vite (`^20.19.0 || >=22.12.0`). Follow [SETUP.md](SETUP.md) for Windows or macOS environment commands.
+2. **Download the models once:** open `notebooks/download_models.ipynb`, select your project Python environment as the kernel, and run every cell, including the baseline download and final verification cells. Confirm all three model folders are listed without an error.
+3. **Build and start the site:** use the commands below from the repository root.
+
+### Windows PowerShell
 
 ```powershell
-cd C:\Users\Marcus\VS_Projects\CS372_Project
 .\start_local.ps1
 ```
 
-Open **http://127.0.0.1:8000** and keep the terminal open. Press **Ctrl+C** to stop. You do not need to start Jupyter or run a notebook each time.
+The launcher installs frontend dependencies if needed, builds React, and starts the Python server.
 
-For a fresh checkout, prepare these dependencies first:
+### macOS
 
-- **Python 3.11 or 3.12** and the packages in `requirements.txt`, installed using the commands below.
-- **Node.js with npm**, compatible with Vite's declared Node requirement: `^20.19.0 || >=22.12.0`.
-- **The shared frozen release:** run [download_models.ipynb](notebooks/download_models.ipynb) once to download the pinned baseline, Books and Science checkpoints. Release sources and full commit SHAs live in [models/shared_models.json](models/shared_models.json). The published Books/Science repositories are pinned to fixed revisions. The notebook and server never fall back to older local models.
-
-The launcher installs frontend dependencies with `npm ci` when `project_ui/node_modules` is missing, builds React, and serves the UI and API together. No additional Python web framework is required. Website inference runs on CPU; CUDA is needed for the fine-tuning notebook, not for starting the site.
-
-### Download the same models on every machine
-
-1. The shared checkpoints are published at [CS372Project/textleek_books](https://huggingface.co/CS372Project/textleek_books) and [CS372Project/textleek_science](https://huggingface.co/CS372Project/textleek_science), including weights, model configuration and tokenizer files.
-2. Use the committed `models/shared_models.json` as-is. It pins Books to `c38fcc60b9e1fb66fbe27ac563a0a549efe4057e` and Science to `dbbc5f46caa90c0acca5d13e32e9c2e3ab5445eb`. Everyone uses the same values; future releases require deliberately updating these pins. Moving branches such as `main` are rejected.
-3. Run `notebooks/download_models.ipynb` in the project Python environment. It installs `models/frozen_books`, `models/frozen_science` and the pinned upstream baseline in `models/frozen_baseline`. Full models are downloaded locally; inference does not call a hosted API.
-4. Build/start the website normally. The server verifies release receipts and file hashes before loading any model. Missing, changed or unverified models stop startup rather than selecting a substitute. No `--run-name` override is supported for the website.
-
-Download once per release. Verified folders can be reused offline. Incomplete downloads stay in `.partial` folders; move those aside before retrying. For a deliberate release change, move existing frozen folders aside and retain old checkpoints needed for old archives. Do not rename older experiment models into the frozen folders. The existing experiment reports remain historical evidence; their scores must not be attributed to a different shared release.
-
-The download notebook uses Hugging Face `snapshot_download` with fixed commit revisions ([documentation](https://huggingface.co/docs/huggingface_hub/v0.34.6/guides/download)). The baseline pin matches this project's recorded upstream commit. Shared weights ensure the same checkpoints, not cross-platform numerical identity: archive runtime checks remain enforced, and Mac/Windows/Linux archives may still be incompatible.
-
-On macOS, after preparing `.venv-mac` and running the download notebook:
+Build the interface once:
 
 ```sh
 cd project_ui
 npm ci
 npm run build
 cd ..
+```
+
+Then start the server:
+
+```sh
 .venv-mac/bin/python src/server.py
 ```
 
-### 1. Prepare Python and Jupyter
+Open **http://127.0.0.1:8000** and keep the terminal open. Press **Ctrl+C** to stop. To start again later, rerun the Windows launcher or Mac server command; no notebook rerun is needed. Restart the server after code or model-release changes. Rebuild React after frontend changes.
 
-Use a separate Python 3.11 or 3.12 environment. The pinned NumPy version does not support Python 3.13 or newer. See [SETUP.md](SETUP.md) for Windows details. From the repository root, the following PowerShell commands create a local environment and launch Jupyter in the directory containing the notebooks and sample text files:
+Try a short UTF-8 `.txt` file with General, Books or Science. Compress and download the `.leek` archive, then switch to Decompress and upload it to recover the original bytes. Tiny inputs may expand because of metadata.
 
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m ipykernel install --user --name cs372-compression --display-name "CS372 Compression"
-Set-Location notebooks
-..\.venv\Scripts\python.exe -m jupyter lab
+### Shared models
+
+The one download notebook installs:
+
+| App selection | Destination | Model source |
+| --- | --- | --- |
+| General | `models/frozen_baseline` | [HuggingFaceTB/SmolLM2-135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M) |
+| Books | `models/frozen_books` | [CS372Project/textleek_books](https://huggingface.co/CS372Project/textleek_books) |
+| Science | `models/frozen_science` | [CS372Project/textleek_science](https://huggingface.co/CS372Project/textleek_science) |
+
+The already configured [models/shared_models.json](models/shared_models.json) pins full commit revisions, so every machine uses the same checkpoints. Leave it as-is for normal setup. The server verifies receipts and file hashes; it never falls back to older experiment models or machine-specific training paths. No model download or training happens inside the server. Internet access is needed for the initial downloads, but verified models can then be used offline. No NVIDIA GPU is required for setup or website inference.
+
+A download is needed only once per machine or shared release. If it fails, move the reported `.partial` folder aside before rerunning the notebook. Do not rename older checkpoints into the frozen folders. Retain old models needed for older archives. Updating the shared release is a deliberate maintainer action, not an installation requirement.
+
+Identical models do not guarantee identical floating-point behavior across operating systems or library versions. Archive runtime and exact-recovery checks remain enforced. See [SETUP.md](SETUP.md) for complete setup instructions and [project_ui/README.md](project_ui/README.md) for interface details.
+
+### Checks
+
+Offline shared-model download/integrity tests (no downloads required):
+
+```sh
+python -m unittest discover -s tests -p test_shared_models.py
 ```
 
-Select the **CS372 Compression** kernel, or select the project's `.venv` Python environment directly in VS Code. `requirements.txt` supplies the pip dependencies; `environment.yml` supplies a Conda environment using Python 3.11. Transitive dependencies are not fully locked.
+After downloading all three models and building the interface, run `python tests/test_local_app.py` using the project environment for real-model HTTP upload/restoration checks. Earlier local validation on December 5, 2026 is recorded in [docs/local_app_browser_check.json](docs/local_app_browser_check.json); that historical record does not claim a new test of every shared release.
 
-The first model and corpus downloads require internet access. Plan for several GB of disk and a few GB of available RAM/VRAM. The codec uses CPU inference; the current fine-tuning notebook requires a CUDA GPU. The recorded study used an NVIDIA GeForce RTX 4070 Laptop GPU with BF16, Python 3.12.10, and PyTorch 2.14.1+cu130. See [SETUP.md](SETUP.md) for CUDA installation instructions; The current workstation reports an Intel Core i7-12700H CPU and 31.64 GiB usable system RAM; these were inspected after the run rather than recorded in its metadata. GPU VRAM capacity was not recorded.
+## Optional experiments
 
-After running a notebook's installation cell, restart its kernel before continuing. The notebooks set `USE_TORCH=1`, `USE_TF=0`, and `USE_FLAX=0` before Transformers imports to avoid unrelated TensorFlow/JAX backend conflicts. The comparison notebook's `%pip install` line is commented out; the environment command above supplies its dependencies.
+These notebooks explain and evaluate the project. **None is required to download the website models or run the app.** Running fine-tuning does not change the website's pinned release.
 
-### Run the local web application
-
-With the project Python environment, Node.js/npm, and saved model checkpoints available, run from the repository root:
-
-```powershell
-.\start_local.ps1
-```
-
-Open **http://127.0.0.1:8000**. Select a `.txt` file and General, Books, or Science, then compress and download the verified `.leek` archive. Switch to Decompress and upload that archive; its matching model is detected automatically. Keep the server terminal open and press Ctrl+C to stop it. Tiny inputs may expand because of metadata.
-
-The launcher builds the UI and starts the Python server. After building once, you can start the existing build directly with `.\.venv\Scripts\python.exe src/server.py`. No additional Python packages beyond `requirements.txt` are needed. Website model selection comes only from `models/shared_models.json`, using repository-relative frozen folders and pinned Hugging Face commit SHAs. Experiment manifests and machine-specific paths do not select website models. See [project_ui/README.md](project_ui/README.md) for limits, retention, and frontend development instructions.
-
-Real-model HTTP integration checks are available with `.\.venv\Scripts\python.exe tests/test_local_app.py`. They exercise all three model round trips and compatibility with an existing notebook archive. The `.leek` framing and deterministic CPU settings are unchanged from the notebook codec. Local validation on December 5, 2026 passed all four HTTP test groups with real checkpoints and a browser upload/compress/download/restore cycle. See [validation record](docs/local_app_browser_check.json), [desktop screenshot](docs/local_app_desktop.png), and [mobile screenshot](docs/local_app_mobile.png).
-
-### 2. Run the baseline codec
+### Baseline codec demonstration
 
 Open `baseline_compression.ipynb`, edit `TEXT_TO_COMPRESS`, and keep `OFFLINE = False` for the first download. Run the setup, model-loading, codec, compression, and decompression sections in order.
 
@@ -167,7 +160,7 @@ docs/outputs/recovered.txt
 
 Check for the exact-recovery `PASS` message. After a complete download, `OFFLINE = True` reuses the local checkpoint without Hub access. The initial `main` revision is resolved to a specific commit and saved in `download_record.json`.
 
-### 3. Train the two specialists
+### Reproduce specialist training
 
 Open `finetuning.ipynb` with a CUDA-enabled kernel and run the cells in order. The current run name is `domain_gpu_lr_v1`; each domain is trained independently at three learning rates.
 
@@ -189,11 +182,11 @@ Documents are split before chunking. IDs and whitespace-normalized content hashe
 
 Generated artifacts include JSONL data and manifests under `data/domain_gpu_lr_v1/`, experiment configuration, training logs, search tables, and learning curves under `docs/experiments/domain_gpu_lr_v1/`, and checkpoints under `models/domain_gpu_lr_v1_<domain>_lr_<rate>/`. The selected science and books checkpoints both use `2e-05`; see [selected_models.json](docs/experiments/domain_gpu_lr_v1/selected_models.json).
 
-Model weights and the large generated `books_train.jsonl` remain local and are ignored by Git. A fresh checkout must download the base weights and regenerate missing data or obtain matching artifacts before running inference. Selection manifests contain machine-specific absolute paths; use the repository-relative checkpoint folders on another machine.
+Model weights and the large generated `books_train.jsonl` remain local and are ignored by Git. To reproduce training, download the experiment base weights and regenerate missing training data or obtain matching experiment artifacts. This is separate from website setup, which requires only `download_models.ipynb`. Historical training selection manifests contain machine-specific absolute paths.
 
 The best trained validation checkpoint is saved even if it is worse than the base. Completed runs with matching settings are reused. For a new experiment, choose a new `RUN_NAME` and use that same name in the comparison settings. Partial checkpoint directories are refused; optimizer state is not saved, so exact interrupted-training resume is unavailable. Test documents are cached but not scored by this notebook.
 
-### 4. Compare models on a text file
+### Compare models on a text file
 
 Open `comparison.ipynb` from the repository root or `notebooks/`. Section 2 separates input selection from model selection:
 
@@ -208,11 +201,11 @@ MODEL_PATHS["fiction"] = (
 )
 ```
 
-Remove the override to restore automatic selection. If moving the project to another machine, update the manifest's absolute checkpoint paths. Every selected checkpoint must contain weights, its configuration, and the matching tokenizer. Older `domain_ft_v1_*` folders currently lack weights and are not the default comparison models.
+Remove the override to restore shared-release selection. Shared mode requires no model-path edits on another machine. Only explicit historical experiment mode may require adjusting the old manifest's absolute paths. Every selected checkpoint must contain weights, its configuration, and the matching tokenizer. Older `domain_ft_v1_*` folders are not the default comparison models.
 
 Run the notebook in order after dependencies are installed. No model download or training occurs here. It loads one local model at a time, checks matching tokenization and vocabularies, compresses the complete input, decodes from disk, and accepts results only after exact recovery. Reading bytes before UTF-8 decoding preserves BOMs and CRLF line endings. Invalid UTF-8 fails explicitly.
 
-Outputs are saved under `docs/comparisons/<safe-name>_<hash-prefix>_block256/`:
+Shared-release outputs are saved under `docs/comparisons/frozen_shared/<safe-name>_<hash-prefix>_block256/`; historical experiment mode uses `docs/comparisons/<safe-name>_<hash-prefix>_block256/`:
 
 | Output                                                | Contents                                                               |
 | ----------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -239,7 +232,7 @@ Results, timings, chart, and interpretation are exported to [docs/edge_cases/dom
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Transformers reports cached TensorFlow/JAX backends  | Restart the kernel and run backend settings before importing Transformers.                                    |
 | NumPy/TensorFlow binary compatibility errors         | Use the isolated environment and notebook NumPy constraint; restart after installation.                       |
-| Missing local checkpoint in comparison               | Complete both training searches; check `RUN_NAME`, manifest paths, and saved checkpoint weights.            |
+| Missing shared model in the website or comparison | Run all cells of `notebooks/download_models.ipynb`, including baseline download and final verification. Training is unnecessary. |
 | Files save in unexpected folders                     | Check `Path.cwd()` and make `WORK_DIR` absolute if needed. All notebooks must resolve the same workspace. |
 | Partial training output or mismatched saved settings | Choose a new run name, or move the partial output aside before restarting that domain.                        |
 | Checkpoint/runtime mismatch while decoding           | Restore the checkpoint, tokenizer, and numerical environment used to encode the archive.                      |
