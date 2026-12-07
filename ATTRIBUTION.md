@@ -38,3 +38,7 @@ The notebooks use [PyTorch](https://pytorch.org/), [Transformers](https://github
 - Provenance and any applicable attribution for supporting visual assets under `videos/assets/`.
 - Any additional external code, media, or assistance not recorded by the notebooks or this conversation.
 - The team's chosen project license. This document does not grant a license to third-party materials.
+
+## Shared model distribution update
+
+Codex assisted with `notebooks/download_models.ipynb`, `src/shared_models.py`, the shared Hugging Face release configuration, server/comparison integration, and offline integrity tests. The shared checkpoints are hosted at [CS372Project/textleek_books](https://huggingface.co/CS372Project/textleek_books) and [CS372Project/textleek_science](https://huggingface.co/CS372Project/textleek_science). Codex verified the repository commit IDs and file lists and updated the release configuration; no upload or new training was performed by this update. Shared releases pin full commit revisions and verify local file hashes. Original experiment exports remain historical evidence, separate from the released app checkpoints.

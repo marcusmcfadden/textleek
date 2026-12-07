@@ -24,7 +24,7 @@ Run the backend on port 8000, then run `npm run dev` here. Vite proxies `/api` t
 
 ## Processing and limits
 
-Files are sent to the Python server on this computer. The server binds to `127.0.0.1`, processes one job at a time, and caches the most recently loaded model. It reads the baseline and selected specialist paths from `../docs/experiments/domain_gpu_lr_v1/selected_models.json`. No model download or training occurs.
+Files are sent to the Python server on this computer. The server binds to `127.0.0.1`, processes one job at a time, and caches the most recently loaded model. It reads the pinned shared release from `../models/shared_models.json`. Run `../notebooks/download_models.ipynb` first to install `frozen_baseline`, `frozen_books` and `frozen_science` under `models/`. The published Books/Science repository IDs and fixed commit SHAs are already configured; no source edits are needed before downloading. The server checks receipts and file hashes and never falls back to experiment checkpoints. No download or training occurs in the server.
 
 Text input and uploaded archives are limited to 65,536 tokens, with no file-size cap. Text token counts are checked after loading the selected tokenizer and before compression. Uploaded archives must declare a nonnegative original byte count and a token count within the limit. Compression includes a full decode and exact-byte check before enabling download. Decompression verifies archive checksums and checkpoint/runtime compatibility. These limits keep this experimental CPU demo bounded; it is not an internet-facing production service.
 
@@ -40,4 +40,4 @@ From the project root:
 .\.venv\Scripts\python.exe tests/test_local_app.py
 ```
 
-The real-model HTTP checks cover compression/restoration with all three checkpoints, empty input, an existing notebook archive, invalid UTF-8, corrupt archives, input limits, and local-origin/static-path handling.
+The real-model HTTP checks cover compression/restoration with all three checkpoints, empty input, current-release archives, invalid UTF-8, corrupt archives, input limits, and local-origin/static-path handling.
