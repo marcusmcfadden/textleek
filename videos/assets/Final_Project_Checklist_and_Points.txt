@@ -137,7 +137,7 @@ Advanced System Integration
 
 Deployment & Production
 [x] Deployed model as functional web application with user interface (10 pts)
-    Evidence: project_ui/src/main.jsx and src/server.py: browser file upload, General/Books/Science model selection, queued processing, verified archive download, and restoration using the archive model identity. tests/test_local_app.py and docs/local_app_browser_check.json record real-model HTTP/browser round trips. Local Mac server started and /api/health returned status ok on December 5, 2026; docs/experiments/local_available/selected_models.json selects the available baseline and older domain_ft_v1 specialists. This is a locally deployed web app, not a public hosted service; acceptance is subject to instructor interpretation. Record the end-to-end workflow in the demo video.
+    Evidence: project_ui/src/main.jsx and src/server.py: browser file upload, General/Books/Science model selection, queued processing, verified archive download, and restoration using the archive model identity. tests/test_local_app.py checks all three current shared models; docs/local_app_browser_check.json records the earlier browser check. models/shared_models.json pins the current shared release. Recordings are included as videos/project_demo.mp4 and videos/tech_walkthrough.mp4. This is a locally deployed web app, not a public hosted service; acceptance is subject to instructor interpretation.
 [ ] Implemented production-grade deployment (evidence of at least two considerations such as rate limiting, caching, monitoring, error handling, logging) (10 pts)
 [ ] Deployed model to edge device or embedded system (Raspberry Pi, mobile device, microcontroller) with documented evidence of working deployment (10 pts)
 
@@ -198,7 +198,8 @@ Documentation (1 point each)
     Evidence: README.md, What it Does: project purpose and end-to-end compression workflow.
 [x] README.md has Quick Start section that concisely explains how to run your project (1 pt)
     Evidence: README.md, Quick Start: installation and baseline, training, and comparison instructions.
-[ ] README.md has Video Links section with direct links to your demo and technical walkthrough videos (1 pt)
+[x] README.md has Video Links section with direct links to your demo and technical walkthrough videos (1 pt)
+    Evidence: README.md, Video Links: videos/project_demo.mp4 and videos/tech_walkthrough.mp4.
 [x] README.md has Evaluation section that presents any quantitative results, accuracy metrics, or qualitative outcomes from testing (1 pt)
     Evidence: README.md, Evaluation; docs/experiments/ and docs/comparisons/: saved quantitative results.
 [x] README.md has Individual Contributions section for group projects that describes who did what. (1 pt)
@@ -234,18 +235,18 @@ Technical Coherence (2 points each)
 [ ] Clean codebase with readable code and no extraneous, stale, or unused files (2 pts)
 
 REVIEW NOTES
-- Selected: Machine Learning 15 items / 73 points (cap 73); Following Directions 7 points (cap 15); Cohesion 14 points (cap 15). Total currently claimed: 94 points out of 100; category maxima permit 103.
+- Selected: Machine Learning 15 items / 73 points (cap 73); Following Directions 8 points (cap 15); Cohesion 14 points (cap 15). Total currently claimed: 95 points out of 100; category maxima permit 103.
 - Selection update, December 5, 2026: replaced the 3-point batching/shuffling selection with the 10-point locally deployed functional web application selection. Batching/shuffling remains implemented but unclaimed; no 16th ML selection was added.
 - These are evidence-based self-assessment selections, subject to instructor grading; no submission is claimed.
 - Generic preprocessing and fine-tuning items are left unchecked to avoid duplicate claims.
-- Videos, reflection, and formal self-assessment submission remain unverified or incomplete. ATTRIBUTION.md is populated; outstanding provenance details are explicitly identified.
+- Both videos are present in videos/ and linked from README.md. Their duration and content requirements remain unchecked here; reflection and formal self-assessment submission remain unverified or incomplete. ATTRIBUTION.md records the supplied icon source and original Pixilart background credit; outstanding provenance details are explicitly identified.
 
 
 REMAINING WORK TO REACH CATEGORY MAXIMA
 - Current claims are an evidence-based estimate, not awarded grades. The original handout/template controls where this transcription is ambiguous.
 - Machine Learning: already at 73/73 with 15 selections, assuming the local web app is accepted. Additional ML features cannot increase this category above its cap. Do not additionally count the same app under production-grade deployment.
-- Following Directions: currently 7/15. Complete and submit the editable self-assessment .docx using the required template, with at most 15 ML claims, precise evidence pointers, names/NetIDs, project title, and repository link (+3). Record the required demo (+2) and technical walkthrough (+2), and add their direct links to README.md (+1). These add 8 points to reach the 15-point cap. Also complete each student's required personal reflection; the two local rubric summaries disagree on its value (2 versus 3), but it should be submitted regardless. Verify required video lengths against the original handout.
+- Following Directions: currently 8/15, including the README video links. Complete and submit the editable self-assessment .docx using the required template, with at most 15 ML claims, precise evidence pointers, names/NetIDs, project title, and repository link (+3). Verify the existing demo (+2) and technical walkthrough (+2) against the original handout's duration and content requirements. These add 7 points to reach the 15-point cap. Also complete each student's required personal reflection; the two local rubric summaries disagree on its value (2 versus 3), but it should be submitted regardless.
 - Cohesion: currently 14/15. A demo clearly explaining why the project matters to non-specialists supports another 3 points; a walkthrough showing how the components work together supports another 2. Either can fill the remaining 1 point after the cap.
-- Finish the evidence supporting existing documentation claims: add Mac setup/start instructions and identify the local model configuration separately from the GPU-study selections; resolve missing acquisition/attribution details for source texts and visual assets; reconcile the README benchmark timings with the saved comparison export.
-- Preserve a successful browser upload -> compress -> download -> restore demonstration with exact-byte recovery. The earlier browser record used the selected GPU-study checkpoints; the Mac currently uses older local domain_ft_v1 specialists, so distinguish those runs and do not attribute the GPU-study benchmark results to the Mac model selection.
+- Resolve the remaining acquisition and reuse details for source texts and visual assets listed in ATTRIBUTION.md. SETUP.md includes Mac startup instructions, models/shared_models.json identifies the current shared release separately from GPU-study checkpoints, and README benchmark timings match the saved comparison export.
+- Preserve a successful browser upload -> compress -> download -> restore demonstration with exact-byte recovery. The earlier browser record and GPU-study comparisons are historical evidence; tests/test_local_app.py checks the current pinned shared release. Distinguish these runs when describing results.
 - With accepted evidence and completed submission materials, category totals can reach 73 + 15 + 15 = 103 points, reported out of 100. Public hosting and additional training are not explicitly required by the rubric text recorded here.

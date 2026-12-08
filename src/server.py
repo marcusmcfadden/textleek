@@ -84,10 +84,12 @@ class Jobs:
             label = validate_archive(data)["model"]["label"]
         # Client filenames are display/download labels, never filesystem paths.
         filename = filename.replace("\\", "/").split("/")[-1]
-        filename = "".join(c for c in filename if c.isalnum() or c in " ._()-")[:120] or "text"
+        filename = "".join(c for c in filename if c.isalnum() or c in " ._()-") or "text"
         expected = ".txt" if operation == "compress" else ".leek"
         if not filename.lower().endswith(expected):
             raise ValueError(f"Choose a {expected} file.")
+        if len(filename) > 120:
+            filename = filename[:120 - len(expected)] + filename[-len(expected):]
         key = uuid.uuid4().hex
         record = {"id": key, "status": "queued", "stage": "Waiting for the codec",
                   "operation": operation, "model": label, "filename": filename,

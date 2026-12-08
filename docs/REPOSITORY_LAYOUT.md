@@ -7,7 +7,7 @@
 - `project_ui/`: React interface, Vite configuration, and local-app instructions.
 - `tests/`: real-model local HTTP integration checks.
 - `notebooks/`: shared frozen-model download, baseline compression, GPU fine-tuning study, and model comparison notebooks.
-- `videos/`: demo and technical walkthrough videos (add when recorded).
+- `videos/`: the demo (`project_demo.mp4`) and technical walkthrough (`tech_walkthrough.mp4`) recordings, plus supporting assets.
 - `docs/experiments/<RUN_NAME>/`: experiment settings, training histories, learning curves, and learning-rate search results.
 - `docs/comparisons/`: comparison tables, charts, compressed archives, and recovered text.
 - `docs/outputs/`: baseline demonstration archives and recovered text.

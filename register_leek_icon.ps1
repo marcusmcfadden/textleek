@@ -2,17 +2,15 @@
 $iconPath = Join-Path $PSScriptRoot 'project_ui\leek.ico'
 if (-not (Test-Path -LiteralPath $iconPath)) { throw "Icon missing: $iconPath" }
 $extensionKey = 'HKCU:\Software\Classes\.leek'
-New-Item -Path $extensionKey -Force | Out-Null
-$existingType = (Get-Item -LiteralPath $extensionKey).GetValue('')
-if ([string]::IsNullOrWhiteSpace($existingType)) {
-    $existingType = 'Textleek.Archive'
-    Set-Item -LiteralPath $extensionKey -Value $existingType
+if (-not (Test-Path -LiteralPath $extensionKey)) {
+    New-Item -Path $extensionKey | Out-Null
 }
-$typeKey = "HKCU:\Software\Classes\$existingType"
-New-Item -Path "$typeKey\DefaultIcon" -Force | Out-Null
-Set-Item -LiteralPath "$typeKey\DefaultIcon" -Value ('"' + $iconPath + '",0')
-New-Item -Path "$extensionKey\DefaultIcon" -Force | Out-Null
-Set-Item -LiteralPath "$extensionKey\DefaultIcon" -Value ('"' + $iconPath + '",0')
+# Scope the override to .leek; an existing ProgID may be shared by other extensions.
+$iconKey = "$extensionKey\DefaultIcon"
+if (-not (Test-Path -LiteralPath $iconKey)) {
+    New-Item -Path $iconKey | Out-Null
+}
+Set-Item -LiteralPath $iconKey -Value ('"' + $iconPath + '",0')
 if (-not ('LeekShellNotify' -as [type])) {
     Add-Type -TypeDefinition @"
 using System;
@@ -25,4 +23,4 @@ public static class LeekShellNotify {
 }
 [LeekShellNotify]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
 Write-Output "Registered .leek icon: $iconPath"
-Get-ItemProperty -LiteralPath "$typeKey\DefaultIcon"
+Get-ItemProperty -LiteralPath $iconKey

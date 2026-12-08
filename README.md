@@ -47,18 +47,18 @@ The supported input is valid UTF-8 text. Current inference runs sequentially on 
 
 | File or directory                                                 | Purpose and current status                                                                                                                                                                                             |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [download_models.ipynb](notebooks/download_models.ipynb) | The only notebook needed for website setup: downloads and verifies all three shared models. |
+| [download_models.ipynb](notebooks/download_models.ipynb)           | The only notebook needed for website setup: downloads and verifies all three shared models.                                                                                                                            |
 | [baseline_compression.ipynb](notebooks/baseline_compression.ipynb) | Base-model download, arithmetic codec, archive construction, round-trip demonstration, and correctness checks.                                                                                                         |
 | [finetuning.ipynb](notebooks/finetuning.ipynb)                     | Corpus preparation, independent full fine-tuning, checkpoint selection, learning curves, and cross-domain validation.                                                                                                  |
 | [comparison.ipynb](notebooks/comparison.ipynb)                     | Local three-model comparison, exact-byte verification, gzip reference, and exported results.                                                                                                                           |
-| `data/inputs/Bronckhorst.txt`                                   | Default comparison input: Rudyard Kipling's "The Bronckhorst Divorce-Case" (fiction), as identified in the file header. Download source and held-out status: **[TODO]**.                                         |
-| `data/inputs/Harry Potter and the Sorcerer's Stone.txt`         | Additional supplied text. No compression results for this file appear in the supplied notebook outputs. Provenance and permitted use: **[TODO]**.                                                                |
+| `data/inputs/Bronckhorst.txt`                                   | Default comparison input: Rudyard Kipling's "The Bronckhorst Divorce-Case" (fiction), as identified in the file header.                                                                                                |
+| `data/inputs/Harry Potter and the Sorcerer's Stone.txt`         | Additional supplied text. No compression results for this file appear in the supplied notebook outputs.                                                                                                               |
 | `project_ui/`                                                   | React interface connected to the local codec API.                                                                                                                                                                      |
 | `src/codec.py`, `src/server.py`                               | Unchanged notebook codec definitions and local web/job server.                                                                                                                                                         |
 | `start_local.ps1`                                               | Build the interface and launch the complete local app.                                                                                                                                                                 |
 | `tests/test_local_app.py`                                       | Real-model HTTP round-trip and error-handling checks.                                                                                                                                                                  |
 | `environment.yml`                                               | Conda environment specification with Python 3.11, dependency constraints, and backend settings.                                                                                                                        |
-| `SETUP.md`                                                      | Windows/macOS setup, the single model download notebook, website startup, and optional CUDA training instructions.                                                                                                                                              |
+| `SETUP.md`                                                      | Windows/macOS setup, the single model download notebook, website startup, and optional CUDA training instructions.                                                                                                     |
 | `ATTRIBUTION.md`                                                | AI-assistance disclosure, team responsibilities, model/dataset/library references, and unresolved provenance items.                                                                                                    |
 | `data/`, `docs/`, `models/`, `src/`, `videos/`          | Contain corpus caches, experiment logs and charts, model configurations, and visual assets; experiment workflows live in notebooks; the local app uses `src/` and `project_ui/`. Large model weights remain local. |
 
@@ -120,11 +120,11 @@ Try a short UTF-8 `.txt` file with General, Books or Science. Compress and downl
 
 The one download notebook installs:
 
-| App selection | Destination | Model source |
-| --- | --- | --- |
-| General | `models/frozen_baseline` | [HuggingFaceTB/SmolLM2-135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M) |
-| Books | `models/frozen_books` | [CS372Project/textleek_books](https://huggingface.co/CS372Project/textleek_books) |
-| Science | `models/frozen_science` | [CS372Project/textleek_science](https://huggingface.co/CS372Project/textleek_science) |
+| App selection | Destination                | Model source                                                                         |
+| ------------- | -------------------------- | ------------------------------------------------------------------------------------ |
+| General       | `models/frozen_baseline` | [HuggingFaceTB/SmolLM2-135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M)       |
+| Books         | `models/frozen_books`    | [CS372Project/textleek_books](https://huggingface.co/CS372Project/textleek_books)     |
+| Science       | `models/frozen_science`  | [CS372Project/textleek_science](https://huggingface.co/CS372Project/textleek_science) |
 
 The already configured [models/shared_models.json](models/shared_models.json) pins full commit revisions, so every machine uses the same checkpoints. Leave it as-is for normal setup. The server verifies receipts and file hashes; it never falls back to older experiment models or machine-specific training paths. No model download or training happens inside the server. Internet access is needed for the initial downloads, but verified models can then be used offline. No NVIDIA GPU is required for setup or website inference.
 
@@ -228,21 +228,21 @@ Results, timings, chart, and interpretation are exported to [docs/edge_cases/dom
 
 ### Troubleshooting
 
-| Symptom                                              | Action                                                                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Transformers reports cached TensorFlow/JAX backends  | Restart the kernel and run backend settings before importing Transformers.                                    |
-| NumPy/TensorFlow binary compatibility errors         | Use the isolated environment and notebook NumPy constraint; restart after installation.                       |
-| Missing shared model in the website or comparison | Run all cells of `notebooks/download_models.ipynb`, including baseline download and final verification. Training is unnecessary. |
-| Files save in unexpected folders                     | Check `Path.cwd()` and make `WORK_DIR` absolute if needed. All notebooks must resolve the same workspace. |
-| Partial training output or mismatched saved settings | Choose a new run name, or move the partial output aside before restarting that domain.                        |
-| Checkpoint/runtime mismatch while decoding           | Restore the checkpoint, tokenizer, and numerical environment used to encode the archive.                      |
+| Symptom                                              | Action                                                                                                                             |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Transformers reports cached TensorFlow/JAX backends  | Restart the kernel and run backend settings before importing Transformers.                                                         |
+| NumPy/TensorFlow binary compatibility errors         | Use the isolated environment and notebook NumPy constraint; restart after installation.                                            |
+| Missing shared model in the website or comparison    | Run all cells of `notebooks/download_models.ipynb`, including baseline download and final verification. Training is unnecessary. |
+| Files save in unexpected folders                     | Check `Path.cwd()` and make `WORK_DIR` absolute if needed. All notebooks must resolve the same workspace.                      |
+| Partial training output or mismatched saved settings | Choose a new run name, or move the partial output aside before restarting that domain.                                             |
+| Checkpoint/runtime mismatch while decoding           | Restore the checkpoint, tokenizer, and numerical environment used to encode the archive.                                           |
 
 ## Video Links
 
-- Demo video: **[TODO: insert direct video link]**.
-- Technical walkthrough: **[TODO: insert direct video link]**.
+- [Demo video](videos/project_demo.mp4)
+- [Technical walkthrough](videos/tech_walkthrough.mp4)
 
-No demo or technical walkthrough recording or direct link is present in the repository; `videos/assets/` contains supporting assets and assignment checklists. The demo should show input selection, archive creation, recovered text, and the results table. The technical walkthrough should explain the probability model, arithmetic coder, fine-tuning design, and evaluation assumptions.
+Both recordings are included in `videos/`; use the links above to view or download them. Supporting assets and assignment checklists are stored in `videos/assets/`.
 
 ## Evaluation
 
@@ -295,14 +295,14 @@ Loss is token-weighted next-token cross entropy in nats/token; lower is better. 
 
 ### Recorded Bronckhorst compression comparison
 
-All neural rows process the same 11,295-byte, 3,113-token input and pass exact-byte recovery. The block size is 256 tokens. Both specialists are the validation-selected `2e-05` checkpoints. A full comparison rerun on December 4, 2026 verified recovery from all three saved `.leek` archives and passed all 16 arithmetic-coder round-trip checks; the measurements below come from that rerun.
+All neural rows process the same 11,295-byte, 3,113-token input and pass exact-byte recovery. The block size is 256 tokens. Both specialists are the validation-selected `2e-05` checkpoints. The measurements below match the [saved comparison export](docs/comparisons/Bronckhorst_abe370154d5c_block256/comparison.json), which records exact recovery from all three saved `.leek` archives and the gzip reference.
 
 | Predictor           | Payload bytes | Full archive bytes | Payload reduction vs. base | Encode seconds | Decode seconds | Exact recovery |
 | ------------------- | ------------: | -----------------: | -------------------------: | -------------: | -------------: | -------------- |
-| Base                |         1,842 |              2,484 |                      0.00% |         172.01 |         170.58 | Yes            |
-| Books (`fiction`) |         1,786 |              2,427 |                      3.04% |         172.00 |         177.53 | Yes            |
-| Science             |         1,862 |              2,503 |                     -1.09% |         173.10 |         170.93 | Yes            |
-| gzip reference      |           N/A |              5,207 |                        N/A |       0.000774 |       0.000384 | Yes            |
+| Base                |         1,842 |              2,484 |                      0.00% |         231.11 |         230.90 | Yes            |
+| Books (`fiction`) |         1,786 |              2,427 |                      3.04% |         232.21 |         232.37 | Yes            |
+| Science             |         1,862 |              2,503 |                     -1.09% |         230.53 |         229.59 | Yes            |
+| gzip reference      |           N/A |              5,207 |                        N/A |       0.000768 |       0.000242 | Yes            |
 
 The books specialist has the smallest archive: 2,427 bytes versus the baseline's 2,484 bytes, a 2.29% reduction (3.04% for payload alone). Science produces a 2,503-byte archive, 0.76% larger than baseline. Improved domain-validation loss therefore does not guarantee improved compression on this particular input. All three neural archives are smaller than gzip under the assumption of a pre-shared model, but take substantially longer to encode and decode.
 
@@ -338,7 +338,6 @@ Deduplication does not detect near duplicates or overlap with base-model pretrai
 
 Completed evaluation includes six learning-rate trials, within-domain and cross-domain validation, and actual compression/decompression with exact-byte recovery for all three models plus gzip. The additional experiments below are optional extensions, not a claim that these completed tests are missing.
 
-- Add direct demo and technical-walkthrough video links above. Recordings need to show the working system and explain the design choices; supporting assets alone do not complete this requirement.
 - Complete the editable `.docx` self-assessment with evidence pointers, student NetIDs, repository link, and each student's personal reflection. The requirements are summarized in `videos/assets/Self_Assessment_Essentials_and_Points.txt`; that checklist is not the completed assessment.
 - Record where the two input texts were obtained and whether the comparison document overlaps the fine-tuning data. The team need not have written the source texts; this item concerns acquisition sources and redistribution permissions. Choose a license for the team's project code. The known source references and AI disclosure are now documented in `ATTRIBUTION.md`.
 - For stronger evaluation, score the cached test subsets, compare multiple documents per domain, and repeat timing measurements. These require new experimental runs; the existing validation and single-document results cannot substitute for them. The repository checklists do not establish that every proposed evaluation extension is a mandatory submission item.
@@ -357,4 +356,4 @@ Responsibilities were divided as follows:
 
 All three notebooks state that their implementation and explanatory text were generated with OpenAI ChatGPT/Codex. This README was also prepared with Codex assistance from the supplied project files. The contribution table above identifies the team members responsible for development, reproducibility debugging, execution, and documentation. See [ATTRIBUTION.md](ATTRIBUTION.md) for AI assistance, team responsibilities, source references, and the remaining provenance gaps.
 
-Sources named in the notebooks include the SmolLM2-135M model, AllenAI peS2o, DeepMind PG-19, PyTorch, Transformers, Hugging Face Hub, NumPy, Requests, Matplotlib, and tqdm. The notebooks also cite Witten, Neal, and Cleary's *Arithmetic Coding for Data Compression* (1987), Deletang et al.'s *Language Modeling Is Compression*, and a 3Blue1Brown video as inspiration. Consult the source links and attribution notes in the notebooks; upstream licensing labels and source-text redistribution permissions need review before distribution. Project license and complete dataset/sample-text provenance: **[TODO]**.
+Sources named in the notebooks include the SmolLM2-135M model, AllenAI peS2o, DeepMind PG-19, PyTorch, Transformers, Hugging Face Hub, NumPy, Requests, Matplotlib, and tqdm. The notebooks also cite Witten, Neal, and Cleary's *Arithmetic Coding for Data Compression* (1987), Deletang et al.'s *Language Modeling Is Compression*, and a 3Blue1Brown video as inspiration. Consult the source links and attribution notes in the notebooks; upstream licensing labels and source-text redistribution permissions need review before distribution.

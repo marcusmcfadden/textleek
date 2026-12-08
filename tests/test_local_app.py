@@ -42,6 +42,35 @@ class TokenLimitTest(unittest.TestCase):
                 server.validate_archive(b"archive")
 
 
+class FilenameTest(unittest.TestCase):
+    def test_long_filenames_keep_their_extension(self):
+        for operation, extension in (("compress", ".txt"), ("decompress", ".leek")):
+            for suffix in (extension, extension.upper()):
+                with self.subTest(operation=operation, suffix=suffix):
+                    with patch.object(threading.Thread, "start"), patch.object(
+                            server, "validate_archive", return_value={"model": {"label": "baseline"}}):
+                        jobs = server.Jobs({"baseline": Path("unused")})
+                        record = jobs.submit(operation, "baseline", "C:\\uploads\\" + "a" * 180 + suffix,
+                                             b"sample")
+                    self.assertEqual(record["status"], "queued")
+                    self.assertEqual(len(record["filename"]), 120)
+                    self.assertTrue(record["filename"].endswith(suffix))
+                    self.assertNotIn("\\", record["filename"])
+                    self.assertNotIn("/", record["filename"])
+
+    def test_long_filenames_with_invalid_extensions_are_rejected(self):
+        for operation, extension in (("compress", ".txt"), ("decompress", ".leek")):
+            with self.subTest(operation=operation):
+                with patch.object(threading.Thread, "start"), patch.object(
+                        server, "validate_archive", return_value={"model": {"label": "baseline"}}):
+                    jobs = server.Jobs({"baseline": Path("unused")})
+                    # The first 120 characters look valid, but the actual suffix is .exe.
+                    filename = "a" * (120 - len(extension)) + extension + ".exe"
+                    with self.assertRaisesRegex(ValueError, f"Choose a \\{extension} file"):
+                        jobs.submit(operation, "baseline", filename, b"sample")
+                    self.assertTrue(jobs.pending.empty())
+
+
 class LocalAppTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
